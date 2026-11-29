@@ -55,6 +55,7 @@ const PW = 440, PH = 956;
 const GROUND = 828;        // where drawn rocks lie (front)
 const FRONT = 850;         // the front-most ground line (for placing the links)
 const gnd = r => r.ground ?? GROUND;
+const VIEW_TOP = 66, VIEW_BOT = 894;   // finished-stack top … bottom of the links
 const BASE_BOTTOM = 722;   // where the bottom rock sits (further back)
 const G = 2600;            // gravity, units/s²
 const RES = 3;             // image px per world unit for the given rocks
@@ -75,8 +76,12 @@ function layout(){
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
   cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
-  S = Math.min(W/PW, H/PH);
-  OX = (W - PW*S)/2; OY = (H - PH*S)/2;
+  // fit everything from the top of the finished stack down to the links between two margins:
+  // room for a close button at the top, and for the phone browser's bar at the bottom
+  const TOPM = Math.max(92, H*0.105), BOTM = Math.max(120, H*0.14);
+  S = Math.min(W/PW, (H - TOPM - BOTM)/(VIEW_BOT - VIEW_TOP));
+  OX = (W - PW*S)/2;
+  OY = TOPM + ((H - TOPM - BOTM) - (VIEW_BOT - VIEW_TOP)*S)/2 - VIEW_TOP*S;
   document.getElementById('ctrls').style.top = Math.min(H - 44, Math.round(OY + (FRONT + 26)*S)) + 'px';
   placeTitle();
   for (const r of rocks) clampX(r);
